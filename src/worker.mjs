@@ -52,28 +52,38 @@ export default {
     let id;
     try { id = face ? normalizeFaceit(url.searchParams.get('id')) : normalizeDota(url.searchParams.get('id')); }
     catch { return json({error:'Invalid profile identifier'},400); }
+    let stage = 'rate-limit';
     try {
       if (!env.CLIENT_LIMIT || !env.UPSTREAM_LIMIT) return json({error:'Service not configured'},503);
       const ip = request.headers.get('CF-Connecting-IP') || 'local';
       if (!(await env.CLIENT_LIMIT.limit({key:ip})).success) return json({error:'Too many requests'},429,{'Retry-After':'60'});
+      stage = 'cache-read';
       const key = new Request(url.origin + url.pathname + '?id=' + encodeURIComponent(id));
       const cached = await caches.default.match(key);
       if (cached) return cached;
+      stage = 'upstream-limit';
       if (!(await env.UPSTREAM_LIMIT.limit({key:face?'faceit':'dota'})).success) return json({error:'Upstream limit reached'},429,{'Retry-After':'60'});
       if (face && !env.FACEIT_API_KEY) return json({error:'FACEIT not configured'},503);
       const endpoint = face ? 'https://open.faceit.com/data/v4/players?game=cs2&nickname='+encodeURIComponent(id) : 'https://api.opendota.com/api/players/'+id;
       const headers = {Accept:'application/json'};
       if(face) headers.Authorization = 'Bearer '+env.FACEIT_API_KEY;
+      stage = 'upstream-fetch';
       const response = await fetch(endpoint,{headers, redirect:'error',signal:AbortSignal.timeout(9000)});
       if(response.status===404) return json({error:'Player not found'},404);
       if(response.status===429) return json({error:'Upstream busy'},429,{'Retry-After':'300'});
-      if(!response.ok) return json({error:'Rating service unavailable'},502);
+      if(!response.ok) return json({error:'Rating service unavailable',stage:'upstream-status',upstreamStatus:response.status},502);
+      stage = 'upstream-json';
       const raw = await response.json();
+      stage = 'rank-parse';
       const value = face ? sanitizeFaceit(raw) : dotaRank(raw.rank_tier);
       if (!value) return json({error:'Rank unavailable'},404);
       const result = json({...value,updatedAt:new Date().toISOString()},200,{'Cache-Control':'public, max-age=300'});
-      ctx.waitUntil(caches.default.put(key,result.clone()).catch(()=>{}));
+      // Cache failures must not hide a successfully retrieved rank.
+      try { ctx.waitUntil(caches.default.put(key,result.clone()).catch(()=>{})); } catch {}
       return result;
-    } catch { return json({error:'Rating service unavailable'},502); }
+    } catch (err) {
+      const kind = err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'timeout' : 'request-failed';
+      return json({error:'Rating service unavailable',stage,kind},502);
+    }
   }
 };
