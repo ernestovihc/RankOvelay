@@ -1,19 +1,43 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.opendota.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>RankOverlay</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
-<body><main id="setup"><header><span class="brand">RANK<span>OVERLAY</span></span><p>Live ranks for your stream</p></header>
-<form id="form">
-<label for="dota">Dota 2</label><input id="dota" placeholder="Dota account ID or Dotabuff profile" maxlength="200">
-<label for="faceit">CS2 / FACEIT</label><input id="faceit" placeholder="FACEIT nickname or profile URL" maxlength="200">
-<p class="hint">Leave a game blank to hide it. Numeric Steam profile URLs are supported; custom Steam vanity URLs are not yet supported.</p>
-<button type="submit">Generate OBS URL</button>
-</form>
-<div id="output" hidden><label for="url">Browser source URL</label><div class="copy"><input readonly id="url"><button type="button" id="copy">Copy</button></div><p>OBS: Browser source · 320 × 132 px</p><a id="open" target="_blank" rel="noopener noreferrer">Open overlay</a></div>
-<p id="notice" role="status"></p>
-<p class="hint">No login, cookies or tracking in our code. Dota profiles are queried directly from OpenDota; FACEIT profiles are queried through our Worker. Preview values are examples.</p>
-<h2>Preview</h2></main>
+<meta name="color-scheme" content="dark"><title>RankOverlay</title><link rel="stylesheet" href="style.css?v=2"><script type="module" src="app.js?v=2"></script></head>
+<body>
+<div id="setup" class="setup">
+  <header class="topbar"><a class="brand" href="./"><i class="brand-mark" aria-hidden="true"></i>Rank<span>Overlay</span></a><label class="language"><span data-i18n="language">Language</span><select id="language"><option value="en">English</option><option value="ru">Русский</option></select></label></header>
+  <main class="workspace">
+    <section class="settings">
+      <h1 data-i18n="title">Your stream. Your rank.</h1>
+      <p class="intro" data-i18n="intro">Connect public profiles and create a browser source for OBS.</p>
+      <form id="form">
+        <label for="dota">Dota 2</label><input id="dota" data-placeholder="dotaPlaceholder" placeholder="Account ID or Dotabuff profile URL" maxlength="200" autocomplete="off">
+        <label for="faceit">CS2 / FACEIT</label><input id="faceit" data-placeholder="faceitPlaceholder" placeholder="FACEIT nickname or profile URL" maxlength="200" autocomplete="off">
+        <p class="hint" data-i18n="hint">Leave a game blank to hide it. Dota supports account IDs and numeric Steam or Dotabuff URLs.</p>
+        <button type="submit" class="primary"><span data-i18n="generate">Generate OBS URL</span><span aria-hidden="true">→</span></button>
+      </form>
+      <div id="output" hidden><label for="url" data-i18n="url">Browser source URL</label><div class="copy"><input readonly id="url"><button type="button" id="copy" data-i18n="copy">Copy</button></div><a id="open" target="_blank" rel="noopener noreferrer" data-i18n="open">Open overlay ↗</a></div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <p class="privacy" data-i18n="privacy">No login or user API keys. Dota requests go directly to OpenDota; FACEIT requests go through our Worker. No tracking scripts.</p>
+    </section>
+    <section class="preview" aria-labelledby="preview-heading">
+      <div class="preview-head"><h2 id="preview-heading" data-i18n="preview">Preview</h2><span data-i18n="demo">Example values</span></div>
+      <div id="preview-stage" class="preview-stage"></div>
+      <div class="preview-footer"><span>OBS · Browser Source</span><strong id="dimensions">320 × 132 px</strong></div>
+      <p class="hint" data-i18n="previewHint">The generated overlay uses live data. The area outside the cards is transparent.</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/ernestovihc/RankOvelay" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span data-i18n="footer">Open source · Independent project</span></footer>
+</div>
 <section id="overlay" aria-label="Game ranks">
-<div class="rankrow dota" id="dota-row"><div class="mark" aria-hidden="true">D2</div><div class="game">DOTA 2<small id="dota-status">Preview</small></div><div class="medal" id="dota-medal">I</div><div class="value" id="dota-value">Ancient I</div></div>
-<div class="rankrow faceit" id="faceit-row"><div class="mark" aria-hidden="true">F</div><div class="game">FACEIT<small id="faceit-status">Preview</small></div><div class="medal" id="faceit-medal">10</div><div class="value" id="faceit-value">2,150 ELO</div></div>
-</section></body></html>
+  <div class="rankrow dota" id="dota-row" data-tier="6">
+    <div class="game"><span class="game-name">DOTA 2</span><small id="dota-status" data-state="demo">Preview</small></div>
+    <div class="medal dota-medal" aria-hidden="true"><div class="medal-core"><span id="dota-medal">I</span></div><div class="stars" id="dota-stars">★</div></div>
+    <div class="detail"><strong class="value" id="dota-value">Ancient I</strong><span class="subvalue" id="dota-sub">RANK</span></div>
+  </div>
+  <div class="rankrow faceit" id="faceit-row" data-level="7">
+    <div class="game"><span class="game-name">FACEIT</span><small id="faceit-status" data-state="demo">Preview</small></div>
+    <div class="medal faceit-medal" aria-hidden="true"><span id="faceit-medal">7</span></div>
+    <div class="detail"><strong class="value" id="faceit-value">1,474 <em>ELO</em></strong><span class="subvalue" id="faceit-sub">LEVEL 7</span></div>
+  </div>
+</section>
+</body></html>
