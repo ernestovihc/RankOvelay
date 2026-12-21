@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.opendota.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>RankOverlay</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
 <body><main id="setup"><header><span class="brand">RANK<span>OVERLAY</span></span><p>Live ranks for your stream</p></header>
 <form id="form">
@@ -11,7 +11,7 @@
 </form>
 <div id="output" hidden><label for="url">Browser source URL</label><div class="copy"><input readonly id="url"><button type="button" id="copy">Copy</button></div><p>OBS: Browser source · 320 × 132 px</p><a id="open" target="_blank" rel="noopener noreferrer">Open overlay</a></div>
 <p id="notice" role="status"></p>
-<p class="hint">No login, cookies or tracking in our code. Public profile identifiers are sent to the rating providers. Preview values are examples.</p>
+<p class="hint">No login, cookies or tracking in our code. Dota profiles are queried directly from OpenDota; FACEIT profiles are queried through our Worker. Preview values are examples.</p>
 <h2>Preview</h2></main>
 <section id="overlay" aria-label="Game ranks">
 <div class="rankrow dota" id="dota-row"><div class="mark" aria-hidden="true">D2</div><div class="game">DOTA 2<small id="dota-status">Preview</small></div><div class="medal" id="dota-medal">I</div><div class="value" id="dota-value">Ancient I</div></div>

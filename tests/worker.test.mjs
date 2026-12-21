@@ -8,7 +8,7 @@ test('Dota account formats',()=>{
   assert.throws(()=>normalizeDota('https://evil.example/players/123456789'));
 });
 test('FACEIT input validation',()=>{
-  assert.equal(normalizeFaceit('https://www.faceit.com/ru/players/Example'),'example');
+  assert.equal(normalizeFaceit('https://www.faceit.com/ru/players/Example'),'Example');
   assert.throws(()=>normalizeFaceit('https://faceit.com.evil.example/players/example'));
   assert.throws(()=>normalizeFaceit('../test'));
 });
