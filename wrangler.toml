@@ -1,0 +1,18 @@
+name = "rankoverlay"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[ratelimits]]
+name = "CLIENT_LIMIT"
+namespace_id = "82101"
+simple = { limit = 12, period = 60 }
+
+[[ratelimits]]
+name = "UPSTREAM_LIMIT"
+namespace_id = "82102"
+simple = { limit = 20, period = 60 }
