@@ -68,7 +68,9 @@ export default {
       const headers = {Accept:'application/json'};
       if(face) headers.Authorization = 'Bearer '+env.FACEIT_API_KEY;
       stage = 'upstream-fetch';
-      const response = await fetch(endpoint,{headers, redirect:'error',signal:AbortSignal.timeout(9000)});
+      const response = await fetch(endpoint,{headers, redirect:'manual',signal:AbortSignal.timeout(9000)});
+      // Never follow redirects: the FACEIT authorization header must stay on the original host.
+      if(response.status>=300 && response.status<400) return json({error:'Upstream redirect rejected',stage:'upstream-status',upstreamStatus:response.status},502);
       if(response.status===404) return json({error:'Player not found'},404);
       if(response.status===429) return json({error:'Upstream busy'},429,{'Retry-After':'300'});
       if(!response.ok) return json({error:'Rating service unavailable',stage:'upstream-status',upstreamStatus:response.status},502);
