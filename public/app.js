@@ -1,4 +1,4 @@
-import {normalizeDota,dotaRank,dotaResults} from './rank-utils.mjs';
+import {normalizeDota,dotaRank,dotaResults} from './rank-utils.mjs?v=4';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const isOverlay = params.get('overlay') === '1';
