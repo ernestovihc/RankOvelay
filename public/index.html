@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.opendota.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="color-scheme" content="dark"><title>RankOverlay</title><link rel="stylesheet" href="style.css?v=5"><script type="module" src="app.js?v=5"></script></head>
+<meta name="color-scheme" content="dark"><title>RankOverlay</title><link rel="stylesheet" href="style.css?v=6"><script type="module" src="app.js?v=5"></script></head>
 <body>
 <div id="setup" class="setup">
   <header class="topbar"><a class="brand" href="./"><i class="brand-mark" aria-hidden="true"></i>Rank<span>Overlay</span></a><div class="language" role="group" aria-label="Language"><span data-i18n="language">Language</span><button type="button" data-lang="en" aria-label="English" title="English"><i class="flag flag-en" aria-hidden="true"></i>EN</button><button type="button" data-lang="ru" aria-label="Русский" title="Русский"><i class="flag flag-ru" aria-hidden="true"></i>RU</button><button type="button" data-lang="uk" aria-label="Українська" title="Українська"><i class="flag flag-uk" aria-hidden="true"></i>UA</button></div></header>
@@ -30,14 +30,14 @@
 </div>
 <section id="overlay" aria-label="Game ranks">
   <div class="rankrow dota" id="dota-row" data-tier="6">
-    <div class="game"><span class="game-heading" id="dota-logo"><span class="game-name">DOTA 2</span></span><small id="dota-status" data-state="demo">Preview</small></div>
+    <div class="game"><span class="game-heading" id="dota-logo"><span class="game-icon" aria-hidden="true">D²</span><span class="game-name">DOTA 2</span></span><small id="dota-status" data-state="demo">Preview</small></div>
     <div class="medal dota-medal" id="dota-artwork" aria-hidden="true"><div class="medal-core"><span id="dota-medal">I</span></div><div class="stars" id="dota-stars">★</div></div>
     <div class="detail"><strong class="value" id="dota-value">Ancient I</strong><span class="subvalue" id="dota-sub">RANK</span></div>
     <div class="history" id="dota-history" data-state="loading"><span class="history-label" data-i18n="lastFive">Last 5</span><div class="results" id="dota-results"></div><span class="history-status" id="dota-history-status"></span></div>
   </div>
   <div class="rankrow faceit" id="faceit-row" data-level="7">
-    <div class="game"><span class="game-heading" id="faceit-logo"><span class="game-name">FACEIT</span></span><small id="faceit-status" data-state="demo">Preview</small></div>
-    <div class="medal faceit-medal" id="faceit-artwork" aria-hidden="true"><span id="faceit-medal">7</span></div>
+    <div class="game"><span class="game-heading" id="faceit-logo"><span class="game-icon" aria-hidden="true">CS</span><span class="game-name">FACEIT</span></span><small id="faceit-status" data-state="demo">Preview</small></div>
+    <div class="medal faceit-medal" id="faceit-artwork" aria-hidden="true"><span id="faceit-medal">7</span><span class="level-pips"></span></div>
     <div class="detail"><strong class="value" id="faceit-value">1,474 <em>ELO</em></strong><span class="subvalue" id="faceit-sub">LEVEL 7</span></div>
     <div class="history" id="faceit-history" data-state="loading"><span class="history-label" data-i18n="lastFive">Last 5</span><div class="results" id="faceit-results"></div><span class="history-status" id="faceit-history-status"></span></div>
   </div>
