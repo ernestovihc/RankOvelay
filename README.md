@@ -6,7 +6,7 @@ Open-source OBS rank overlay for Dota 2 and CS2 / FACEIT.
 
 Виджет рейтинга и последних матчей для OBS. / Віджет рейтингу й останніх матчів для OBS.
 
-**Status: development preview.** A hosted development preview is available at https://rankoverlay.ernest-ovich.workers.dev/; it is not a production SLA. Official rank artwork and vanity Steam links are not yet supported.
+**Status: development preview.** A hosted development preview is available at https://rankoverlay.ernest-ovich.workers.dev/; it is not a production SLA. Official rank artwork is not bundled. Vanity Steam links are not yet supported.
 
 ## What it does
 
@@ -17,7 +17,7 @@ Open-source OBS rank overlay for Dota 2 and CS2 / FACEIT.
 - Automatic refresh every five minutes. Displays stale or unavailable instead of making up ratings.
 - No user login or API keys. The service operator supplies their own FACEIT server-side key.
 - English, Russian and Ukrainian setup, localized rank names, generated OBS URL and preview.
-- Original text/shape rank indicators until permission for official artwork is established. No third-party images are copied or loaded.
+- Original text/shape rank indicators by default, with optional operator-authorized rank and logo PNGs. No third-party assets are bundled or hotlinked. See [artwork setup](public/artwork/README.md).
 
 ## Run and deploy (operator only)
 
@@ -46,4 +46,4 @@ The server restricts requests to fixed upstream endpoints and GET, validates ide
 - [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 - [Cloudflare rate-limit bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 
-Code licensed under MIT. Dota 2, CS2, and FACEIT names belong to their respective owners; no affiliation or endorsement is implied.
+Code and original graphics licensed under MIT; third-party artwork is excluded. Dota 2, CS2, and FACEIT names belong to their respective owners; no affiliation or endorsement is implied.

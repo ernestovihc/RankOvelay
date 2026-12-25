@@ -1,4 +1,6 @@
 import {normalizeDota,dotaRank,dotaResults} from './rank-utils.mjs?v=4';
+import {artwork} from './artwork-config.mjs?v=5';
+import {artworkPath,mountArtwork} from './artwork.mjs?v=5';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const isOverlay = params.get('overlay') === '1';
@@ -9,9 +11,9 @@ const dict={
  ru:{language:'Язык',title:'Твой стрим. Твой рейтинг.',intro:'Подключи публичные профили и создай источник браузера для OBS.',dotaPlaceholder:'ID аккаунта или ссылка на Dotabuff',faceitPlaceholder:'Ник или ссылка на профиль FACEIT',hint:'Оставь поле пустым, чтобы скрыть игру. Dota поддерживает ID аккаунта и числовые ссылки Steam или Dotabuff.',generate:'Создать ссылку для OBS',url:'Ссылка источника браузера',copy:'Копировать',open:'Открыть виджет ↗',privacy:'Без входа в аккаунт и личных API-ключей. Dota запрашивается напрямую у OpenDota, FACEIT — через наш Worker. Без трекеров.',preview:'Предпросмотр',demo:'Пример данных',previewHint:'В готовом виджете будут актуальные данные. Пространство за карточками прозрачное.',footer:'Открытый код · Независимый проект',loading:'Загрузка',updated:'Обновлено',unavailable:'Недоступно',stale:'Устарело',limited:'Лимит запросов',rank:'РАНГ',level:'УРОВЕНЬ',copied:'Скопировано.',manual:'Нажми Ctrl+C для копирования.',noInput:'Укажи хотя бы один публичный профиль.',badDota:'Укажи ID Dota или числовую ссылку на профиль.',badFaceit:'Укажи корректный ник или ссылку FACEIT.'},
  uk:{language:'Мова',title:'Твій стрім. Твій рейтинг.',intro:'Підключи публічні профілі та створи джерело браузера для OBS.',dotaPlaceholder:'ID акаунта або посилання на Dotabuff',faceitPlaceholder:'Нік або посилання на профіль FACEIT',hint:'Залиш поле порожнім, щоб приховати гру. Dota підтримує ID акаунта та числові посилання Steam або Dotabuff.',generate:'Створити посилання для OBS',url:'Посилання джерела браузера',copy:'Копіювати',open:'Відкрити віджет ↗',privacy:'Без входу в акаунт і персональних API-ключів. Dota запитується безпосередньо в OpenDota, FACEIT — через наш Worker. Без трекерів.',preview:'Попередній перегляд',demo:'Приклад даних',previewHint:'Готовий віджет показує актуальні дані. Простір за картками прозорий.',footer:'Відкритий код · Незалежний проєкт',loading:'Завантаження',updated:'Оновлено',unavailable:'Недоступно',stale:'Застаріло',limited:'Ліміт запитів',rank:'РАНГ',level:'РІВЕНЬ',copied:'Скопійовано.',manual:'Натисни Ctrl+C для копіювання.',noInput:'Вкажи хоча б один публічний профіль.',badDota:'Вкажи ID Dota або числове посилання на профіль.',badFaceit:'Вкажи коректний нік або посилання FACEIT.'}
 };
-Object.assign(dict.en,{lastFive:'Last 5',win:'Win',loss:'Loss',unknown:'Unknown',historyUnavailable:'No data',historyStale:'Stale',historyLimited:'Limited'});
-Object.assign(dict.ru,{lastFive:'Последние 5',win:'Победа',loss:'Поражение',unknown:'Нет данных',historyUnavailable:'Нет данных',historyStale:'Устарело',historyLimited:'Лимит'});
-Object.assign(dict.uk,{lastFive:'Останні 5',win:'Перемога',loss:'Поразка',unknown:'Немає даних',historyUnavailable:'Немає даних',historyStale:'Застаріло',historyLimited:'Ліміт'});
+Object.assign(dict.en,{lastFive:'Last 5',win:'Win',loss:'Loss',unknown:'Unknown',historyUnavailable:'No data',historyStale:'Stale',historyLimited:'Limited',sample:'Preview'});
+Object.assign(dict.ru,{lastFive:'Последние 5',win:'Победа',loss:'Поражение',unknown:'Нет данных',historyUnavailable:'Нет данных',historyStale:'Устарело',historyLimited:'Лимит',sample:'Пример'});
+Object.assign(dict.uk,{lastFive:'Останні 5',win:'Перемога',loss:'Поразка',unknown:'Немає даних',historyUnavailable:'Немає даних',historyStale:'Застаріло',historyLimited:'Ліміт',sample:'Приклад'});
 let lang=['en','ru','uk'].includes(params.get('lang'))?params.get('lang'):['ru','uk'].includes(navigator.language.split('-')[0])?navigator.language.split('-')[0]:'en';
 const t=k=>dict[lang][k];
 function setStatus(game,key,state){const el=$(game+'-status');el.textContent=t(key);el.dataset.state=state;}
@@ -19,9 +21,11 @@ function rankName(v){const ru={Herald:'Рекрут',Guardian:'Страж',Crusa
 function showRank(game,v){
  if(game==='dota'){
   $('dota-row').dataset.tier=String(Math.floor(v.tier/10));$('dota-value').textContent=rankName(v);$('dota-medal').textContent=roman[v.stars]||'◆';$('dota-stars').textContent='★'.repeat(v.stars);
+  mountArtwork($('dota-artwork'),artworkPath(artwork,'dota',v.tier));
  } else {
   if(!Number.isSafeInteger(v.elo)||v.elo<0||!Number.isInteger(v.level)||v.level<1||v.level>10)throw Error('Invalid rank');
   $('faceit-row').dataset.level=String(v.level);const val=$('faceit-value');val.replaceChildren(document.createTextNode(v.elo.toLocaleString(({ru:'ru-RU',uk:'uk-UA',en:'en-US'})[lang])+' '));const unit=document.createElement('em');unit.textContent='ELO';val.append(unit);$('faceit-medal').textContent=String(v.level);$('faceit-sub').textContent=t('level')+' '+v.level;
+  mountArtwork($('faceit-artwork'),artworkPath(artwork,'faceit',v.level));
  }
 }
 const histories={};
@@ -48,6 +52,7 @@ function translate(){
 }
 function validateFaceit(input){let s=input.trim();if(/^https:\/\//i.test(s)){const u=new URL(s);if(!['www.faceit.com','faceit.com'].includes(u.hostname)||u.port||u.username||u.password)throw Error('Bad URL');const m=u.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?players\/([a-zA-Z0-9_-]+)\/?$/i);if(!m)throw Error('Bad URL');s=m[1];}if(!/^[a-zA-Z0-9_-]{1,32}$/.test(s))throw Error('Bad nickname');return s;}
 translate();
+for(const game of games){if(!isOverlay||params.get(game))mountArtwork($(game+'-logo'),artworkPath(artwork,'logo',game));}
 if(isOverlay){
  $('setup').hidden=true;document.body.classList.add('overlay-mode');
  for(const game of games){
@@ -100,7 +105,7 @@ if(isOverlay){
   const enabled=games.filter(game=>$(game).value.trim());
   for(const game of games)$(game+'-row').hidden=enabled.length===1&&!enabled.includes(game);
   $('dimensions').textContent=enabled.length===1?'320 × 88 px':'320 × 180 px';
-  showRank('dota',{rank:'Ancient',stars:1,tier:61});showRank('faceit',{level:7,elo:1474});games.forEach(game=>{setStatus(game,'preview','demo');showResults(game,game==='dota'?['W','L','W','W','L']:['L','W','W','L','W'],'demo');});
+  showRank('dota',{rank:'Ancient',stars:1,tier:61});showRank('faceit',{level:7,elo:1474});games.forEach(game=>{setStatus(game,'sample','demo');showResults(game,game==='dota'?['W','L','W','W','L']:['L','W','W','L','W'],'demo');});
  }
  function invalidate(){ $('output').hidden=true;$('notice').textContent='';updatePreview(); }
  document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>{lang=el.dataset.lang;translate();invalidate();}));
