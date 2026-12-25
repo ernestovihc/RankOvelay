@@ -17,7 +17,40 @@ export function sanitizeFaceit(data) {
   if (!Number.isSafeInteger(cs?.faceit_elo) || cs.faceit_elo < 0 || !Number.isInteger(cs.skill_level) || cs.skill_level < 1 || cs.skill_level > 10) return null;
   return { elo:cs.faceit_elo, level:cs.skill_level };
 }
+export function faceitResults(data,playerId) {
+  if(!Array.isArray(data?.items)) throw Error('Invalid history');
+  const seen=new Set();
+  return [...data.items].filter(m=>m?.game_id==='cs2' && Number.isFinite(m.finished_at) && m.finished_at>0 && typeof m.match_id==='string' && String(m.status).toLowerCase()==='finished')
+    .sort((a,b)=>b.finished_at-a.finished_at)
+    .filter(m=>!seen.has(m.match_id)&&seen.add(m.match_id)).slice(0,5)
+    .map(m=>{
+      const teams=Object.entries(m.teams||{});
+      const own=teams.filter(([,team])=>Array.isArray(team?.players)&&team.players.some(p=>p?.player_id===playerId));
+      const winner=m.results?.winner;
+      if(own.length!==1||typeof winner!=='string'||!teams.some(([key])=>key===winner))return null;
+      return own[0][0]===winner?'W':'L';
+    });
+}
 const json = (body,status=200,headers={}) => Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
+async function faceitHistory(raw,env,ctx,origin,headers) {
+  const id=raw?.player_id;
+  if(typeof id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))return {historyStatus:'unavailable'};
+  const cooldown=new Request(origin+'/internal-cache/faceit-history?id='+id);
+  try {
+    if(await caches.default.match(cooldown))return {historyStatus:'limited'};
+    if(!(await env.UPSTREAM_LIMIT.limit({key:'faceit'})).success)return {historyStatus:'limited'};
+    const res=await fetch('https://open.faceit.com/data/v4/players/'+id+'/history?game=cs2&limit=20&from=0',{headers,redirect:'manual',signal:AbortSignal.timeout(9000)});
+    if(res.status===429){
+      const retry=res.headers.get('Retry-After');
+      const seconds=retry ? (/^\d+$/.test(retry)?Number(retry):(Date.parse(retry)-Date.now())/1000):0;
+      const ttl=Math.max(900,Number.isFinite(seconds)?Math.ceil(seconds):0);
+      try{ctx.waitUntil(caches.default.put(cooldown,json({limited:true},200,{'Cache-Control':'public, max-age='+ttl})).catch(()=>{}));}catch{}
+      return {historyStatus:'limited'};
+    }
+    if(!res.ok)return {historyStatus:'unavailable'};
+    return {historyStatus:'ok',results:faceitResults(await res.json(),id)};
+  }catch{return {historyStatus:'unavailable'};}
+}
 export default {
   async fetch(request,env,ctx) {
     const url = new URL(request.url);
@@ -55,7 +88,8 @@ export default {
       stage = 'rank-parse';
       const value = face ? sanitizeFaceit(raw) : dotaRank(raw.rank_tier);
       if (!value) return json({error:'Rank unavailable'},404);
-      const result = json({...value,updatedAt:new Date().toISOString()},200,{'Cache-Control':'public, max-age=300'});
+      const history = face ? await faceitHistory(raw,env,ctx,url.origin,headers) : {};
+      const result = json({...value,...history,updatedAt:new Date().toISOString()},200,{'Cache-Control':'public, max-age=300'});
       // Cache failures must not hide a successfully retrieved rank.
       try { ctx.waitUntil(caches.default.put(key,result.clone()).catch(()=>{})); } catch {}
       return result;

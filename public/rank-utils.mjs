@@ -24,3 +24,13 @@ export function dotaRank(tier) {
   if (rank < 1 || rank > 7 || stars < 1 || stars > 5) return null;
   return {rank:names[rank], stars, tier};
 }
+
+export function dotaResults(matches) {
+  if(!Array.isArray(matches)) throw Error('Invalid history');
+  const seen=new Set();
+  return [...matches].filter(m=>m?.lobby_type===7 && Number.isSafeInteger(m.match_id) && Number.isFinite(m.start_time))
+    .sort((a,b)=>b.start_time-a.start_time||b.match_id-a.match_id)
+    .filter(m=>!seen.has(m.match_id)&&seen.add(m.match_id)).slice(0,5)
+    .map(m=>typeof m.radiant_win==='boolean' && Number.isInteger(m.player_slot) && m.player_slot>=0 && m.player_slot<=255
+      ? ((m.player_slot<128)===m.radiant_win?'W':'L'):null);
+}
